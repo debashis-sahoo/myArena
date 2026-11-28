@@ -23,7 +23,7 @@ runtime Always On at one S1 instance because authoritative room state is current
 - Deployment: production Web App + one `staging` slot
 - Monitoring: Log Analytics + workspace-based Application Insights
 - Public endpoint: `https://playmyarena.azurewebsites.net`
-  (approved migration target; pending revalidation and new-app cutover)
+  (active production endpoint)
 
 ## Architecture Decisions
 
@@ -190,8 +190,8 @@ validation, protected approval, preflight, and the 500-connection S1 gate pass.
 ### Live Deployment Verification
 
 - Deployment: `myarena-s1-initial` succeeded in `myArena` in 3m 0s.
-- Migration target endpoint: `https://playmyarena.azurewebsites.net`
-- Migration target staging endpoint: `https://playmyarena-staging.azurewebsites.net`
+- Active endpoint: `https://playmyarena.azurewebsites.net`
+- Active staging endpoint: `https://playmyarena-staging.azurewebsites.net` (stopped when idle)
 - Previous endpoint retained only during migration:
   `https://myarena-2rmn2sg5dfrjy-app.azurewebsites.net`
 - Resource group now contains S1 plan, one Web App, staging slot, Log Analytics workspace, and
@@ -224,3 +224,18 @@ validation, protected approval, preflight, and the 500-connection S1 gate pass.
 - After validation, permanently delete the old Web App and its staging slot, remove stale
   managed-identity role assignments, and update the GitHub `AZURE_WEBAPP_NAME` variable and all
   current endpoint references.
+
+Migration completed 2026-11-28:
+
+- Bicep deployment `myarena-playmyarena-migration` succeeded in 2m 25s.
+- `playmyarena` is globally reserved (`AlreadyExists`) after provisioning.
+- Live staging: 500 connections across 50 rooms; p50/p95/p99 = 119/187/251 ms.
+- New-app slot swap completed in 265.95 seconds without app-setting mutation.
+- New production `/healthz`, HTTPS, secure WebSocket, origin rejection, room flow, and browser load
+  passed.
+- Old app had zero rooms and zero connections before retirement.
+- Old Web App `myarena-2rmn2sg5dfrjy-app` and its staging slot were deleted permanently.
+- One stale old-app monitoring role assignment was removed; only the two `playmyarena` identities
+  retain `Monitoring Metrics Publisher`.
+- GitHub `AZURE_WEBAPP_NAME` now targets `playmyarena`.
+- Evidence: [playmyarena migration](../specs/011-azure-release-pipeline/evidence/playmyarena-migration-20261128.json).

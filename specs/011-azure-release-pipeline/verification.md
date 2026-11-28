@@ -83,6 +83,14 @@ These items are not marked complete or represented as deployment validation.
   `https://myarena-2rmn2sg5dfrjy-app.azurewebsites.net`; the approved migration target is
   `https://playmyarena.azurewebsites.net`.
 - Actual release evidence: [release-46116783455.json](evidence/release-46116783455.json).
+- 2026-11-28: `playmyarena` became the active production Web App on the same S1 plan. Its live
+  staging qualification passed 500 connections across 50 rooms with p50/p95/p99 119/187/251 ms.
+- 2026-11-28: `playmyarena` production swap completed in 265.95 seconds. The old Web App had zero
+  rooms/connections, was stopped and permanently deleted, and its one remaining stale monitoring
+  role assignment was removed.
+- Current endpoint: `https://playmyarena.azurewebsites.net`.
+- Migration evidence:
+  [playmyarena-migration-20261128.json](evidence/playmyarena-migration-20261128.json).
 - 2026-11-28: GitHub OIDC client and exact hardened `main`, `pull_request`, and
   `environment:production` federated credentials were created.
 - Blocked before app deployment: GitHub CLI is authenticated to `msft.ghe.com`, while GitHub.com

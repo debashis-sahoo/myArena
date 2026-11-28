@@ -55,6 +55,8 @@ Both need `npm run build -w shared -w server` first. Visual and multi-device che
 
 ## Deploy to Azure App Service S1
 
+Current production endpoint: [https://playmyarena.azurewebsites.net](https://playmyarena.azurewebsites.net).
+
 The approved Azure topology is one Linux App Service S1 plan in Central India, one Web App,
 one staging slot, Always On, and one authoritative worker. GitHub OIDC builds an immutable ZIP,
 qualifies the candidate, requires protected `production` approval, then swaps slots without a

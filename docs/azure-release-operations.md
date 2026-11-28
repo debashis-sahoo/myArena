@@ -6,6 +6,9 @@ Production runs on one Azure App Service Linux S1 plan in `DebFTESub` / `myArena
 Central India. The plan remains at one worker because authoritative room state is in memory.
 Horizontal autoscale is not a recovery action.
 
+Current production endpoint: `https://playmyarena.azurewebsites.net`.
+The previous generated Web App name was permanently retired after the short-URL migration.
+
 ## Before release
 
 1. Confirm the maintainer approved the S1 estimate and USD 80/month planning gate.
