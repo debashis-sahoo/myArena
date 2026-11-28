@@ -1,7 +1,7 @@
 # Azure Deployment Plan: myArena
 
 **Status**: Validated
-**Updated**: 2026-11-27
+**Updated**: 2026-11-28
 **Governed plan**: `specs/011-azure-release-pipeline/plan.md`
 
 ## Summary
@@ -22,8 +22,8 @@ runtime Always On at one S1 instance because authoritative room state is current
 - Runtime: Node.js 22
 - Deployment: production Web App + one `staging` slot
 - Monitoring: Log Analytics + workspace-based Application Insights
-- Public endpoint: `https://myarena-2rmn2sg5dfrjy-app.azurewebsites.net`
-  (provisioned; application deployment not yet verified)
+- Public endpoint: `https://playmyarena.azurewebsites.net`
+  (approved migration target; pending revalidation and new-app cutover)
 
 ## Architecture Decisions
 
@@ -133,6 +133,8 @@ validation, protected approval, preflight, and the 500-connection S1 gate pass.
   Central India is the selected region.
 - [x] Local functional validation: workspace build, production smoke, staging smoke, telemetry
   limits, metered controls, and artifact creation.
+- [x] Short-URL migration validation: global `playmyarena` availability, new Web App/slot only,
+  existing S1 plan reuse, safe pre-deletion room/connection check, and current-reference updates.
 
 ### Validation evidence
 
@@ -161,6 +163,17 @@ validation, protected approval, preflight, and the 500-connection S1 gate pass.
 - Managed identity: production and staging identities each receive only `Monitoring Metrics
   Publisher` on Application Insights.
 
+2026-11-28 short-URL migration:
+
+- Azure global name check: `playmyarena` is available and remains unreserved until provisioning.
+- Bicep/ARM validation: PASS.
+- What-if: PASS; creates the `playmyarena` Web App, staging slot, publishing-credential settings,
+  slot configuration, and the two new managed-identity role assignments. Existing S1 plan and
+  monitoring resources are reused; 0 resources are deleted.
+- Existing Web App: Running with zero rooms and zero active connections at pre-migration check.
+- Node 22, one-worker S1, Always On, HTTPS, WebSockets, monitoring, and least-privilege RBAC are
+  unchanged.
+
 ## Role Assignment Verification
 
 - Status: Verified statically
@@ -177,8 +190,10 @@ validation, protected approval, preflight, and the 500-connection S1 gate pass.
 ### Live Deployment Verification
 
 - Deployment: `myarena-s1-initial` succeeded in `myArena` in 3m 0s.
-- Planned endpoint: `https://myarena-2rmn2sg5dfrjy-app.azurewebsites.net`
-- Planned staging endpoint: `https://myarena-2rmn2sg5dfrjy-app-staging.azurewebsites.net`
+- Migration target endpoint: `https://playmyarena.azurewebsites.net`
+- Migration target staging endpoint: `https://playmyarena-staging.azurewebsites.net`
+- Previous endpoint retained only during migration:
+  `https://myarena-2rmn2sg5dfrjy-app.azurewebsites.net`
 - Resource group now contains S1 plan, one Web App, staging slot, Log Analytics workspace, and
   Application Insights.
 - Production Web App: Running, HTTPS only, Always On, WebSockets, Node.js 22, one worker.
@@ -190,9 +205,22 @@ validation, protected approval, preflight, and the 500-connection S1 gate pass.
   on the Application Insights resource.
 - Source-controlled candidate `1ca2e6a0a14e33cd559d69f6925a014ae9dcae17` was deployed, protected,
   and swapped to production.
-- Active production endpoint: `https://myarena-2rmn2sg5dfrjy-app.azurewebsites.net`
+- Previous release endpoint:
+  `https://myarena-2rmn2sg5dfrjy-app.azurewebsites.net`
 - Forward release `46116783455`: 500/50 room load passed with p95 392 ms; cost estimate
   USD 73.35/month; swap completed in 282.98 seconds; inactive staging drain was retired.
 - The GitHub run's evidence-attachment step failed because it tried to add a PowerShell property
   that did not exist. The swap was verified separately, the inactive drain was safely closed, and a
   manual deployment-success status plus recovered machine-readable evidence were recorded.
+
+### Short-URL Migration
+
+- Approved target Web App name: `playmyarena`.
+- Migration keeps the existing S1 plan, monitoring resources, and OIDC identity.
+- Revalidation must show `playmyarena` and `playmyarena/staging` as the only new Web App resources.
+- The previous Web App is eligible for deletion only after the new production and staging slots
+  pass `/healthz`, HTTPS, WebSocket, room-flow, and the S1 capacity gate.
+- Before deletion, the old Web App must have zero active rooms and zero active connections.
+- After validation, permanently delete the old Web App and its staging slot, remove stale
+  managed-identity role assignments, and update the GitHub `AZURE_WEBAPP_NAME` variable and all
+  current endpoint references.

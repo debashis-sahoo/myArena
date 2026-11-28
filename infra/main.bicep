@@ -7,6 +7,8 @@ targetScope = 'resourceGroup'
 param location string = 'centralindia'
 
 param baseName string = 'myarena-${uniqueString(resourceGroup().id)}'
+@description('Globally unique App Service Web App name and public hostname stem.')
+param webAppName string = 'playmyarena'
 param releaseId string = ''
 param tags object = {
   application: 'myArena'
@@ -14,7 +16,6 @@ param tags object = {
   region: location
 }
 
-var webAppName = '${baseName}-app'
 var publicOrigin = 'https://${webAppName}.azurewebsites.net'
 var drainOrigin = 'https://${webAppName}-staging.azurewebsites.net'
 
