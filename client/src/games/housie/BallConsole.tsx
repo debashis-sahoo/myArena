@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { Ball } from './Ball';
 import { MasterBoard } from './MasterBoard';
 import { rollIn } from './anim/ballRoll';
@@ -107,8 +108,8 @@ export function BallConsole({ called }: { called: number[] }) {
       <span className="hz-bc-sr" aria-live="polite">
         {current === null ? '' : `Ball ${current}`}
       </span>
-      {viewAll && (
-        <div className="hz-bc-overlay" onClick={closeHistory}>
+      {viewAll && createPortal(
+        <div className="hz hz-bc-overlay" onClick={closeHistory}>
           <div className="hz-bc-dialog" role="dialog" aria-modal="true" aria-label="All called numbers" onClick={(e) => e.stopPropagation()}>
             <div className="hz-bc-dialog-head">
               <span className="hz-title">Called {called.length} of 90</span>
@@ -120,7 +121,8 @@ export function BallConsole({ called }: { called: number[] }) {
               <MasterBoard called={called} current={current} />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   );
