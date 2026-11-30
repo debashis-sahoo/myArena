@@ -346,6 +346,10 @@ the S1/supporting monthly estimate is enforced below the approved ceiling.
   update `.azure/deployment-plan.md` from `Ready for Validation` to the final reviewed status only
   after T001-T067 pass and the complete quickstart evidence is accepted; do not provision from
   this task generation workflow
+- [x] T069 Make `scripts/azure/warm-and-verify.ps1` wait for the candidate's `releaseId`, a
+  configured verifier, and a restart-free stability window before running the room-flow smoke, with
+  a bounded wait and a clear timeout error (FR-020); evidence in
+  `specs/011-azure-release-pipeline/verification.md`
 
 ---
 
