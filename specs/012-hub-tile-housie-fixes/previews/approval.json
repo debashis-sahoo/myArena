@@ -1,0 +1,18 @@
+{
+  "feature": "012-hub-tile-housie-fixes",
+  "issue": "https://github.com/debashis-sahoo/myArena/issues/1",
+  "candidates": [
+    { "id": "A", "artifactPath": "specs/012-hub-tile-housie-fixes/previews/housie-candidate-a.webp", "approved": true, "notes": "Chosen by the maintainer with the revision 'brighter tickets'" },
+    { "id": "B", "artifactPath": "specs/012-hub-tile-housie-fixes/previews/housie-candidate-b.webp", "approved": false, "notes": "Not chosen" },
+    { "id": "C", "artifactPath": "specs/012-hub-tile-housie-fixes/previews/housie-candidate-c.webp", "approved": false, "notes": "Not chosen" },
+    { "id": "A2", "artifactPath": "specs/012-hub-tile-housie-fixes/previews/housie-candidate-a2-brighter.webp", "approved": true, "notes": "Revision of A applying the maintainer's note: brighter, more saturated tickets, same composition, wider safe margin. Shipped as client/public/brand/games/housie.webp." }
+  ],
+  "previews": [
+    { "artifactPath": "specs/012-hub-tile-housie-fixes/previews/compare-host-desktop.png", "mode": "host", "viewportClass": "desktop", "approved": true },
+    { "artifactPath": "specs/012-hub-tile-housie-fixes/previews/compare-player-desktop.png", "mode": "player", "viewportClass": "desktop", "approved": true },
+    { "artifactPath": "specs/012-hub-tile-housie-fixes/previews/compare-host-phone.png", "mode": "host", "viewportClass": "phone", "approved": true },
+    { "artifactPath": "specs/012-hub-tile-housie-fixes/previews/compare-player-phone.png", "mode": "player", "viewportClass": "phone", "approved": true }
+  ],
+  "reviewedAt": "2026-11-30",
+  "notes": "Maintainer selected candidate A with the note 'brighter tickets'; the brighter revision A2 is what ships. The A2 final comparison is in evidence/hub-art-housie.md."
+}
