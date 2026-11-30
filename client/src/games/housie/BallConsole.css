@@ -40,6 +40,17 @@
   color: var(--hz-muted);
 }
 
+/* Safety net: when no complete chip row fits, the history control still stays reachable beside the count (FR-008). */
+.hz .hz-bc-viewall {
+  margin-left: 8px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-style: dashed;
+  border-color: var(--hz-gold);
+  color: var(--hz-gold);
+  vertical-align: middle;
+}
+
 .hz-bc-grid-region {
   flex: 1;
   min-height: 0;

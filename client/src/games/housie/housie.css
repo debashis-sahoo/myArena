@@ -519,6 +519,11 @@
   .hz-match.narrow.is-host .hz-main {
     grid-template-rows: minmax(110px, 26dvh) minmax(0, 1fr) minmax(96px, 30dvh);
   }
+
+  /* Short wide phones: the 1fr/2fr split leaves the ball panel too short for any recent-call chip or the View all control. */
+  .hz-match.wide .hz-right {
+    grid-template-rows: minmax(124px, 1fr) minmax(0, 1fr);
+  }
 }
 
 /* Portrait phones: the host header (Quit, Board/Tickets, Lobby, audio) must stay on one row from 320 px, so the people count chip goes

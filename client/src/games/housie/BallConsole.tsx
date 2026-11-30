@@ -61,6 +61,7 @@ export function BallConsole({ called }: { called: number[] }) {
   const plan = planRecentCalls(grid.width, grid.height, body.width, body.height, previousCount);
   const previous = called.slice(0, -1).reverse().slice(0, plan.visible);
 
+  const gridFits = plan.columns > 0 && plan.rows > 0;
   const gridStyle = {
     '--chip': `${plan.chip}px`,
     '--chip-w': `${plan.chipWidth}px`,
@@ -81,9 +82,20 @@ export function BallConsole({ called }: { called: number[] }) {
         <div className="hz-bc-side">
           <div className="hz-bc-count">
             Called {called.length} of 90
+            {!gridFits && previousCount > 0 && (
+              <button
+                ref={historyRef}
+                type="button"
+                className="hz-btn small hz-bc-viewall"
+                onClick={() => setViewAll(true)}
+                aria-haspopup="dialog"
+              >
+                View all
+              </button>
+            )}
           </div>
           <div className="hz-bc-grid-region" ref={grid.ref}>
-            {plan.columns > 0 && plan.rows > 0 && previousCount > 0 && (
+            {gridFits && previousCount > 0 && (
               <div className="hz-bc-grid" style={gridStyle}>
                 {previous.map((n) => (
                   <span key={n} className="hz-bc-chip">

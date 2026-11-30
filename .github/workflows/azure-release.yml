@@ -71,6 +71,8 @@ jobs:
 
       - name: Create and verify planning estimate
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           New-Item -ItemType Directory -Path artifacts -Force | Out-Null
           @{
@@ -83,7 +85,9 @@ jobs:
             ceilingUsd = 80
           } | ConvertTo-Json | Set-Content artifacts/cost-estimate.json
           pwsh -NoProfile -File scripts/azure/preflight.ps1 -CostEstimatePath artifacts/cost-estimate.json
+          if ($LASTEXITCODE -ne 0) { throw 'Azure preflight failed.' }
           pwsh -NoProfile -File scripts/azure/verify-cost-budget.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Cost budget verification failed.' }
 
       - name: Assert S1 and production environment
         shell: pwsh
