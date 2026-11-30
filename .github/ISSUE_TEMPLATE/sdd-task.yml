@@ -1,0 +1,83 @@
+name: SDD task
+description: A spec-driven task. Must be traceable to a governing spec, in-scope task IDs, and protected contracts.
+title: "[SDD] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Work must follow `.github/copilot-instructions.md` and `.specify/memory/constitution.md`.
+        Specs, plans, contracts, and `tasks.md` are updated **before** code that changes behavior.
+  - type: input
+    id: governing-spec
+    attributes:
+      label: Governing Spec Path
+      description: Feature folder that governs this work (spec.md, plan.md, tasks.md, contracts/ live here).
+      placeholder: specs/010-polish-gameplay-visuals
+    validations:
+      required: true
+  - type: textarea
+    id: requirement-ids
+    attributes:
+      label: Requirement IDs
+      description: Requirement / success-criteria / user-story IDs from spec.md this task implements or restores.
+      placeholder: FR-006, SC-003, User Story 2
+    validations:
+      required: true
+  - type: textarea
+    id: task-ids
+    attributes:
+      label: In-Scope Task IDs
+      description: Task IDs from tasks.md that are in scope. Anything not listed is out of scope. If none exist yet, say which tasks must be added first.
+      placeholder: |
+        T012, T013
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary and acceptance criteria
+      description: What must be true when this is done, expressed against the cited requirements.
+    validations:
+      required: true
+  - type: textarea
+    id: protected-context
+    attributes:
+      label: Protected Context / Do-Not-Break Contracts
+      description: Contracts, state shapes, routes, events, behaviors, or files that must not change (or may change only additively after a spec update).
+      value: |
+        - Socket.IO events/payloads and ErrorCodes in shared/src/protocol.ts and specs/001-platform-hub-rooms/contracts/realtime-events.md
+        - Server-authoritative rules (clients send intents only)
+        - Universal room wrapper (rooms, presence, invites, host controls, chat)
+        - Existing behavior of games and screens not named in scope
+    validations:
+      required: true
+  - type: dropdown
+    id: spec-changes
+    attributes:
+      label: Spec / plan / contract changes needed first?
+      options:
+        - No - restores behavior the spec already requires
+        - Yes - update spec.md and plan.md (and contracts/data-model) before code
+        - Not sure - decide before coding
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification Commands
+      description: Commands and manual checks that must pass. This repo has no lint or test scripts; keep or extend this list.
+      value: |
+        npm run build
+        npm run smoke
+        Manual: browser check at phone, tablet, desktop (portrait/landscape as applicable); record evidence in specs/<feature>/evidence/
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I read the constitution and the governing spec.md, plan.md, and tasks.md.
+          required: true
+        - label: Completed tasks will be checked off in tasks.md in the same change.
+          required: true
