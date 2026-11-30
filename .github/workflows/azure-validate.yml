@@ -64,7 +64,10 @@ jobs:
             ceilingUsd = 80
           } | ConvertTo-Json | Set-Content artifacts/cost-estimate.json
 
-      - run: pwsh -NoProfile -File scripts/azure/preflight.ps1 -CostEstimatePath artifacts/cost-estimate.json
+      - name: Azure preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pwsh -NoProfile -File scripts/azure/preflight.ps1 -CostEstimatePath artifacts/cost-estimate.json
       - run: pwsh -NoProfile -File scripts/azure/verify-cost-budget.ps1
       - run: pwsh -NoProfile -File scripts/verify/telemetry.ps1
       - run: pwsh -NoProfile -File scripts/verify/metered-traffic.ps1
