@@ -96,3 +96,27 @@ These items are not marked complete or represented as deployment validation.
 - Blocked before app deployment: GitHub CLI is authenticated to `msft.ghe.com`, while GitHub.com
   authentication is invalid. No source commit, push, ZIP deployment, protected swap, or public
   cutover has been performed.
+
+## 2026-11-30 Staging warm-up race (T069, FR-020)
+
+- Release run 46477610093 (`7afaaab`, two attempts) failed at the staging candidate smoke with
+  `HOST_ENTRY_REQUIRED: Candidate verification did not match the active staging capability`. The
+  cutover job was skipped; production was not changed and still served `30ae01a`.
+- Root cause: after the release step changed staging app settings, App Service restarted the slot
+  lazily. Measured on the live slot: the old process kept answering `/healthz` and serving the old
+  verifier hash for 196 seconds before the new process started. Smoke began 40 to 100 seconds after
+  the change and warm-up accepted the old process (it checked only `status` and `slot`).
+- Control experiments on the live staging slot: with a matching verifier and the new process up, the
+  candidate smoke passed all checks from an operator machine, so the `7afaaab` build was healthy.
+- Fix: `scripts/azure/warm-and-verify.ps1` now waits for `releaseId` equal to the expected commit
+  (`GITHUB_SHA`), `candidateVerifierConfigured`, and `uptimeSec` of at least 30 before the smoke;
+  bounded to 600 seconds with the last health response in the timeout error.
+- Verification on live staging:
+  - Wrong expected release ID with a 2-second bound: throws `did not become ready ... Last health:
+    status=ok slot=staging ...` (clear timeout, not a smoke failure).
+  - Settings change (new `RELEASE_ID`, verifier hash, expiry) immediately followed by the script:
+    waited through the lazy restart, finished in 189 seconds, then all candidate smoke checks passed
+    (`roomFlow: pass`). `RELEASE_ID` was restored to `7afaaab` afterwards.
+- Pending: a real release run on `main` (verifier handoff, 500-connection gate, protected cutover).
+  The post-load warm-up after `az webapp restart` uses the same script; a lazy restart there is not
+  yet exercised.

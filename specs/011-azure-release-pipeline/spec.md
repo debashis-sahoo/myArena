@@ -18,6 +18,11 @@
 - Q: What maximum concurrent connection ceiling should the Azure production plan use? → A: 500 concurrent connections.
 - Q: Which Azure hosting product should replace the earlier lowest-idle-cost assumption? → A: Azure App Service Linux S1, using a permanently available Standard plan and deployment slots.
 
+### Session 2026-11-30
+
+- Q: Why did the staging candidate smoke fail with `HOST_ENTRY_REQUIRED: Candidate verification did not match the active staging capability` on releases of commit `7afaaab` (run 46477610093, two attempts)? → A: Changing a staging app setting makes App Service restart the slot lazily; measured about 196 seconds from the setting change to the new process. The release smoke started 40 to 100 seconds after the change, and warm-up accepted the old process because it only checked `status` and `slot`. The old process still held the previous verifier hash, so every verifier request was rejected even though the candidate build passed the same smoke from an operator machine once the new process was running.
+- Q: What must the warm-up wait for before the room-flow smoke starts? → A: The staging process must report the candidate's release ID (set together with the verifier hash and expiry) and a configured verifier, and stay up without restarting for a short stability window.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Release Safely to Azure (Priority: P1)
@@ -220,6 +225,11 @@ an idle-period check for at least 30 minutes and verify that no avoidable active
 - **FR-019**: Every production release MUST record its source revision, artifact identity, target
   scope, selected region, cost estimate, approver, validation results, public endpoint, health
   result, and rollback candidate.
+- **FR-020**: Candidate warm-up MUST NOT start the staging room-flow smoke until the staging
+  process reports the candidate's release ID and a configured verifier capability, and has stayed up
+  without restarting for a bounded stability window. A pre-restart process that still serves
+  `/healthz` MUST NOT satisfy warm-up. Warm-up MUST fail with a clear message, not a smoke failure,
+  if the candidate does not become ready within its bounded wait.
 
 ### Key Entities
 

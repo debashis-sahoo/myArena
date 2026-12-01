@@ -232,7 +232,10 @@ deployment slots.
    `staging`; this candidate-only change may restart staging but cannot touch production.
 4. Deploy the ZIP to `staging`; preserve production slot settings.
 5. Warm staging and test health, HTTPS, secure WebSocket, and a verifier-only create/join/chat/game
-   room. Confirm an unauthenticated new-room request is rejected and production is unchanged.
+   room. Warm-up first waits until `/healthz` reports the candidate commit as `releaseId`, a
+   configured verifier, and a stable uptime (FR-020): staging restarts lazily after a setting
+   change (about 200 s measured), and the previous process still answers health until then.
+   Confirm an unauthenticated new-room request is rejected and production is unchanged.
 6. Wait for protected `production` approval; no second release may proceed while a drain is active.
 7. Acquire the release/drain lock and record the prepared rollback artifact.
 8. Swap staging to production. Do not update either slot's role, room-admission, origin, or
